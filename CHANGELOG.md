@@ -1,5 +1,14 @@
 # Changelog
 
+## [0.6.4a1](https://github.com/OpenVoiceOS/ovos-skill-number-facts/tree/0.6.4a1) (2026-12-22)
+
+[Full Changelog](https://github.com/OpenVoiceOS/ovos-skill-number-facts/compare/0.6.3a2...0.6.4a1)
+
+**Merged pull requests:**
+
+- fix: accept ovos-plugin-manager 3 [\#151](https://github.com/OpenVoiceOS/ovos-skill-number-facts/pull/151) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
+- ci: publish the alpha when a fork pull request is merged [\#150](https://github.com/OpenVoiceOS/ovos-skill-number-facts/pull/150) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
+
 ## [0.6.3a2](https://github.com/OpenVoiceOS/ovos-skill-number-facts/tree/0.6.3a2) (2026-12-22)
 
 [Full Changelog](https://github.com/OpenVoiceOS/ovos-skill-number-facts/compare/0.6.3a1...0.6.3a2)
@@ -349,11 +358,6 @@
 
 [Full Changelog](https://github.com/OpenVoiceOS/ovos-skill-number-facts/compare/0.1.12a8...0.1.13a1)
 
-**Merged pull requests:**
-
-- fix: rename bare lang code locale directories [\#46](https://github.com/OpenVoiceOS/ovos-skill-number-facts/pull/46) ([ovos-localize[bot]](https://github.com/apps/ovos-localize))
-- Add fr-fr locale [\#45](https://github.com/OpenVoiceOS/ovos-skill-number-facts/pull/45) ([goldyfruit](https://github.com/goldyfruit))
-
 ## [0.1.12a8](https://github.com/OpenVoiceOS/ovos-skill-number-facts/tree/0.1.12a8) (2026-01-19)
 
 [Full Changelog](https://github.com/OpenVoiceOS/ovos-skill-number-facts/compare/0.1.12a7...0.1.12a8)
@@ -368,15 +372,15 @@
 
 ## [0.1.12a5](https://github.com/OpenVoiceOS/ovos-skill-number-facts/tree/0.1.12a5) (2025-12-20)
 
-[Full Changelog](https://github.com/OpenVoiceOS/ovos-skill-number-facts/compare/0.1.12a3...0.1.12a5)
-
-## [0.1.12a3](https://github.com/OpenVoiceOS/ovos-skill-number-facts/tree/0.1.12a3) (2025-11-21)
-
-[Full Changelog](https://github.com/OpenVoiceOS/ovos-skill-number-facts/compare/0.1.12a4...0.1.12a3)
+[Full Changelog](https://github.com/OpenVoiceOS/ovos-skill-number-facts/compare/0.1.12a4...0.1.12a5)
 
 ## [0.1.12a4](https://github.com/OpenVoiceOS/ovos-skill-number-facts/tree/0.1.12a4) (2025-11-21)
 
-[Full Changelog](https://github.com/OpenVoiceOS/ovos-skill-number-facts/compare/0.1.12...0.1.12a4)
+[Full Changelog](https://github.com/OpenVoiceOS/ovos-skill-number-facts/compare/0.1.12a3...0.1.12a4)
+
+## [0.1.12a3](https://github.com/OpenVoiceOS/ovos-skill-number-facts/tree/0.1.12a3) (2025-11-21)
+
+[Full Changelog](https://github.com/OpenVoiceOS/ovos-skill-number-facts/compare/0.1.12...0.1.12a3)
 
 ## [0.1.12](https://github.com/OpenVoiceOS/ovos-skill-number-facts/tree/0.1.12) (2025-06-08)
 
