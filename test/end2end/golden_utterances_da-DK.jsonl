@@ -8,3 +8,5 @@
 {"skill_id": "ovos-skill-number-facts.openvoiceos", "utterance": "kender du et faktum om tallet 7", "lang": "da-DK", "intent_label": "number_trivia", "needs_manual": true, "machine_generated": true}
 {"skill_id": "ovos-skill-number-facts.openvoiceos", "utterance": "fortæl mig noget interessant om matematik", "lang": "da-DK", "intent_label": "math_trivia", "needs_manual": true, "machine_generated": true}
 {"skill_id": "ovos-skill-number-facts.openvoiceos", "utterance": "giv mig et sjovt matematisk faktum", "lang": "da-DK", "intent_label": "math_trivia", "needs_manual": true, "machine_generated": true}
+{"skill_id": "ovos-skill-number-facts.openvoiceos", "utterance": "fortæl mig et matematisk faktum om tallet 7", "lang": "da-DK", "intent_label": "math_trivia", "needs_manual": true, "machine_generated": true}
+{"skill_id": "ovos-skill-number-facts.openvoiceos", "utterance": "matematik fakta om 12", "lang": "da-DK", "intent_label": "math_trivia", "needs_manual": true, "machine_generated": true}
