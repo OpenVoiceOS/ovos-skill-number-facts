@@ -8,10 +8,7 @@ ovoscope releases (e.g. an extra ``ovos.intent.matched`` message, or ``speak``
 vs ``ovos.utterance.speak``), which is orthogonal to what this skill is
 responsible for.
 
-The skill fetches facts from ``numbersapi.com`` over the network. The suite
-patches those module-level fetchers with deterministic stubs *before* the
-MiniCroft loads the skill, so the tests exercise pure intent routing without a
-network dependency and stay fast and reproducible.
+The ``stub_facts`` fixture gives the facts, so the tests need no network.
 
 Beyond routing, these tests assert the *effect*: the spoken line must be one
 the handler could actually have produced for that branch. The
@@ -19,37 +16,21 @@ the handler could actually have produced for that branch. The
 ``locale/en-US/no_number_found.dialog``, read from disk at test time rather
 than restated in the test, and that set is asserted disjoint from the fetch
 sentinels so a handler that speaks the wrong line cannot pass by accident.
-A stubbed fetch failure is asserted to reach some spoken recovery and never
-a fabricated fact; see ``TestFetchFailureRecovery`` for why the exact wording
-of that recovery line is deliberately left unchecked.
+A request that fails is asserted to speak a line of ``no_answer.dialog``.
 
 Run:
     uv run pytest test/end2end/ -v
 """
 from pathlib import Path
 from unittest import TestCase
+from unittest.mock import patch
 
 import ovos_skill_number_facts as _skill_module
 
-# Deterministic, network-free fact fetchers. Each category returns a distinct
-# sentinel so the spoken-response assertions can tell the handlers apart.
-_STUBS = {
-    "number_trivia": "NUMBER_FACT",
-    "random_trivia": "NUMBER_FACT",
-    "number_math": "MATH_FACT",
-    "random_math": "MATH_FACT",
-}
-for _name, _sentinel in _STUBS.items():
-    setattr(
-        _skill_module,
-        _name,
-        (lambda sentinel: lambda *args, **kwargs: sentinel)(_sentinel),
-    )
-
-from ovos_bus_client.message import Message  # noqa: E402
-from ovos_bus_client.session import Session  # noqa: E402
-from ovoscope import CaptureSession  # noqa: E402
-from ovoscope.routing import PIPELINE, TALLY, get_prototype_minicroft  # noqa: E402
+from ovos_bus_client.message import Message
+from ovos_bus_client.session import Session
+from ovoscope import CaptureSession
+from ovoscope.routing import PIPELINE, TALLY, get_prototype_minicroft
 
 SKILL_ID = "ovos-skill-number-facts.openvoiceos"
 LANG = "en-US"
@@ -69,7 +50,7 @@ NO_NUMBER_FOUND_LINES = _dialog_lines("no_number_found")
 
 # The recovery-path dialog must not share a line with any fact sentinel, or a
 # handler that speaks the wrong one would still pass membership checks below.
-for _sentinel in set(_STUBS.values()):
+for _sentinel in ("NUMBER_FACT", "MATH_FACT"):
     assert not (NO_NUMBER_FOUND_LINES & {_sentinel}), (
         f"no_number_found.dialog must be disjoint from fetch sentinel "
         f"{_sentinel!r}, got overlap"
@@ -176,50 +157,24 @@ class TestMathTrivia(_TriviaRoutingMixin, TestCase):
 
 
 class TestFetchFailureRecovery(TestCase):
-    """The skill must recover from a failed ``numbersapi.com`` fetch by
-    speaking something, never by staying silent, and never by speaking a
-    fact it never received. The exact wording of that recovery line is
-    deliberately not asserted here: ``ovos_workshop`` speaks the bare
-    ``skill.error`` resource identifier when a skill ships no
-    ``skill.error.dialog``, and no skill in the fleet ships one, so pinning
-    a wording in this suite would either encode that fleet-wide gap as
-    correct or require a fix that belongs in ``ovos_workshop``, not here.
-
-    ``number_trivia`` is stubbed to raise instead of return a sentinel, for
-    this class only, so the failure is exercised without touching the
-    network.
-    """
+    """When no fact is available, the skill says that it found no answer."""
 
     @classmethod
     def setUpClass(cls):
-        cls._original_number_trivia = _skill_module.number_trivia
-
-        def _raise(*_args, **_kwargs):
-            raise RuntimeError("numbersapi.com unreachable")
-
-        _skill_module.number_trivia = _raise
         cls.minicroft = get_prototype_minicroft([SKILL_ID])
 
     @classmethod
     def tearDownClass(cls):
         if getattr(cls, "minicroft", None):
             cls.minicroft.stop()
-        _skill_module.number_trivia = cls._original_number_trivia
 
-    def test_fetch_failure_speaks_error_not_a_fact(self):
-        session = _session("fetch-failure")
+    def test_no_fact_speaks_no_answer(self):
         capture = CaptureSession(self.minicroft)
-        capture.capture(_utterance("number fact 7", session), timeout=30)
-        messages = capture.finish()
+        with patch.object(_skill_module, "number_trivia", return_value=None):
+            capture.capture(_utterance("number fact 7", _session("no-fact")), timeout=30)
+            messages = capture.finish()
         TALLY.assert_routed("number fact 7", NUMBER_TRIVIA, [m.msg_type for m in messages])
-
-        spoken = [
-            m.data.get("utterance", "")
-            for m in messages
-            if m.msg_type in ("speak", "ovos.utterance.speak")
-        ]
-        self.assertTrue(spoken, "expected a spoken response after the fetch failed")
-        self.assertFalse(
-            any("NUMBER_FACT" in utt for utt in spoken),
-            f"a failed fetch must never speak a fact, got {spoken!r}",
-        )
+        spoken = [m.data.get("utterance", "") for m in messages
+                  if m.msg_type in ("speak", "ovos.utterance.speak")]
+        self.assertTrue(spoken)
+        self.assertLessEqual(set(spoken), _dialog_lines("no_answer"))

@@ -7,37 +7,17 @@ of the skill's own golden utterances, the whole round trip: the correct
 intent routed AND the spoken text is the real fact content, not a dialog
 placeholder.
 
-The skill fetches facts from ``numbersapi.com`` over the network; the
-module-level fetchers are patched with deterministic stubs *before*
-MiniCroft loads the skill, the same technique
-``test/end2end/test_golden_utterances.py`` uses for the padacioso suite.
-The skill calls ``self.speak(...)`` directly rather than ``speak_dialog``,
-so the effect check is simply that the rendered ``utterance`` IS the
-stubbed fact sentinel.
+The ``stub_facts`` fixture gives the facts, so the spoken text is one of its
+sentinels.
 """
 import os
 import shutil
 import tempfile
 import unittest
 
-import ovos_skill_number_facts as _skill_module
-
-_STUBS = {
-    "number_trivia": "NUMBER_FACT",
-    "random_trivia": "NUMBER_FACT",
-    "number_math": "MATH_FACT",
-    "random_math": "MATH_FACT",
-}
-for _name, _sentinel in _STUBS.items():
-    setattr(
-        _skill_module,
-        _name,
-        (lambda sentinel: lambda *args, **kwargs: sentinel)(_sentinel),
-    )
-
-from ovos_bus_client.message import Message  # noqa: E402
-from ovos_bus_client.session import Session  # noqa: E402
-from ovoscope import get_m2v_minicroft, M2V_PIPELINE  # noqa: E402
+from ovos_bus_client.message import Message
+from ovos_bus_client.session import Session
+from ovoscope import get_m2v_minicroft, M2V_PIPELINE
 
 SKILL_ID = "ovos-skill-number-facts.openvoiceos"
 LANG = "en-US"

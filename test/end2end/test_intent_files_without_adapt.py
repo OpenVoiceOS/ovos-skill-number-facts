@@ -2,25 +2,10 @@
 in the pipeline, and the skill speaks its fact."""
 from unittest import TestCase
 
-import ovos_skill_number_facts as _skill_module
-
-_STUBS = {
-    "number_trivia": "NUMBER_FACT",
-    "random_trivia": "NUMBER_FACT",
-    "number_math": "MATH_FACT",
-    "random_math": "MATH_FACT",
-}
-for _name, _sentinel in _STUBS.items():
-    setattr(
-        _skill_module,
-        _name,
-        (lambda sentinel: lambda *args, **kwargs: sentinel)(_sentinel),
-    )
-
-from ovos_bus_client.message import Message  # noqa: E402
-from ovos_bus_client.session import Session  # noqa: E402
-from ovoscope import CaptureSession  # noqa: E402
-from ovoscope.routing import PIPELINE, TALLY, get_prototype_minicroft  # noqa: E402
+from ovos_bus_client.message import Message
+from ovos_bus_client.session import Session
+from ovoscope import CaptureSession
+from ovoscope.routing import PIPELINE, TALLY, get_prototype_minicroft
 
 SKILL_ID = "ovos-skill-number-facts.openvoiceos"
 LANG = "en-US"
