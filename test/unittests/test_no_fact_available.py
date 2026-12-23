@@ -11,14 +11,14 @@ HANDLERS = ["handle_numbers", "handle_math"]
 
 
 @pytest.fixture
-def skill():
+def skill(monkeypatch):
+    monkeypatch.setattr(skill_module.NumbersSkill, "lang", "en-US")
     skill = skill_module.NumbersSkill()
     skill._startup(FakeBus(), "ovos-skill-number-facts.openvoiceos")
     yield skill
     skill.default_shutdown()
 
 
-@pytest.mark.xfail(strict=True, raises=URLError, reason="ovos-skill-number-facts#153")
 @pytest.mark.parametrize("handler", HANDLERS)
 @pytest.mark.parametrize("data", [
     {"utterance": "tell me a fact about the number 7", "number": "7"},
@@ -34,7 +34,6 @@ def test_no_answer_is_the_only_line_when_the_service_is_gone(skill, handler, dat
     speak_dialog.assert_called_once_with("no_answer")
 
 
-@pytest.mark.xfail(strict=True, raises=AssertionError, reason="ovos-skill-number-facts#153")
 @pytest.mark.parametrize("handler", HANDLERS)
 @pytest.mark.parametrize("number", ["7", None])
 def test_each_request_has_a_timeout(skill, handler, number):
@@ -45,7 +44,6 @@ def test_each_request_has_a_timeout(skill, handler, number):
     assert urlopen.call_args.kwargs.get("timeout")
 
 
-@pytest.mark.xfail(strict=True, raises=AssertionError, reason="ovos-skill-number-facts#154")
 @pytest.mark.parametrize("handler", HANDLERS)
 @pytest.mark.parametrize("number", ["1.5", "3.14", "one half"])
 def test_a_number_that_is_not_whole_gets_no_fact_about_another_number(skill, handler, number):
@@ -59,7 +57,6 @@ def test_a_number_that_is_not_whole_gets_no_fact_about_another_number(skill, han
     speak_dialog.assert_called_once_with("no_answer")
 
 
-@pytest.mark.xfail(strict=True, raises=AssertionError, reason="ovos-skill-number-facts#154")
 def test_the_first_number_of_the_slot_wins(skill):
     """"second" is also a unit of time, so numtag gives it less confidence than "third"."""
     data = {"utterance": "tell me a fact about the number second or third",
@@ -75,9 +72,9 @@ def test_the_first_number_of_the_slot_wins(skill):
     # the slot alone reads as the article, the full sentence as the number
     ("pt-PT", "diz-me uma curiosidade sobre o número um", "um", 1),
 ])
-def test_a_number_in_the_slot_is_read(skill, lang, utterance, slot, number):
-    with mock.patch.object(type(skill), "lang", lang), \
-            mock.patch.object(skill_module, "number_trivia", return_value="FACT") as fact, \
+def test_a_number_in_the_slot_is_read(skill, monkeypatch, lang, utterance, slot, number):
+    monkeypatch.setattr(skill_module.NumbersSkill, "lang", lang)
+    with mock.patch.object(skill_module, "number_trivia", return_value="FACT") as fact, \
             mock.patch.object(skill, "speak"):
         skill.handle_numbers(Message("test", {"utterance": utterance, "number": slot}))
     fact.assert_called_once_with(number)
