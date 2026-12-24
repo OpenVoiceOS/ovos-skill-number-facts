@@ -25,7 +25,7 @@ The skill gives your full sentence to [numtag](https://github.com/TigreGotico/nu
 
 - You can say digits or number words. In "number fact a dozen", the number is 12.
 - An article is not a number. The Portuguese "uma curiosidade" holds no number.
-- When the sentence holds two numbers, the skill takes the one that `numtag` reads with the highest confidence.
+- When the sentence holds two numbers, the skill takes the one that `numtag` reads with the highest confidence. When the confidence is equal, it takes the first number.
 - The skill cuts a fraction to a whole number, so 3.14 becomes 3. See [issue #154](https://github.com/OpenVoiceOS/ovos-skill-number-facts/issues/154).
 
 ## What the skill speaks
@@ -38,7 +38,7 @@ A math-fact request with no number gets only a random math fact.
 
 ## When the service does not answer
 
-The skill sets no timeout on the request and has no other source of facts. When the request fails, the handler raises an exception. `ovos-workshop` then speaks its `skill_error` line, which says that an error occurred. See [issue #153](https://github.com/OpenVoiceOS/ovos-skill-number-facts/issues/153).
+The skill sets no timeout on the request and has no other source of facts. When the request fails, the handler raises an exception. `ovos-workshop` then speaks its general error line, and the user hears no fact. See [issue #153](https://github.com/OpenVoiceOS/ovos-skill-number-facts/issues/153).
 
 ## Languages
 

@@ -23,7 +23,7 @@ uv venv
 uv pip install --python .venv/bin/python --prerelease=allow -e '.[test]'
 .venv/bin/pytest test/unittests/
 .venv/bin/pytest test/end2end/
-ruff check .
+uvx ruff check .
 python3 docs/check_examples.py
 ```
 
@@ -34,7 +34,7 @@ The CI commands are in these files of `.github/workflows/`:
 | `build-tests.yml` | `test/unittests` with the `test` extra, with the system packages `swig` and `libfann-dev` |
 | `coverage.yml` | coverage of `test/unittests/` |
 | `ovoscope.yml` | `test/end2end/`, with Adapt required |
-| `lint.yml` | `ruff check` |
+| `lint.yml` | `ruff check`, which reports only, and `actionlint` on the workflow files, which fails the job on a finding |
 | `skill-check.yml`, `locale_check.yml` | the skill and locale checks of `gh-automations` |
 
 No workflow runs `docs/check_examples.py`. Run it after a change to the code, a locale file or a page.
