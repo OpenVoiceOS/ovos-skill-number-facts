@@ -108,7 +108,7 @@ for utterance, result, answer in said:
     stated = re.search(r"\d+", result)
     check((number and number[0]) == (stated and stated[0]), f"README: wrong number for {utterance!r}")
     if quoted(answer):
-        check(quoted(answer) == dialog, f"README: quoted dialog lines differ from the .dialog file")
+        check(quoted(answer) == dialog, "README: quoted dialog lines differ from the .dialog file")
 print(f"compared {len(said)} README sentences and {len(dialog)} dialog lines")
 
 other = re.findall(r'"([^"]+)" \((\w+-\w+)\)', read("README.md"))
@@ -116,6 +116,15 @@ for utterance, lang in other:
     check(matches(utterance, lang, INTENTS[0]), f"README: {utterance!r} is not in {lang}")
 check(len(other) == 3, "README: expected 3 sentences in other languages")
 print(f"compared {len(other)} sentences in other languages")
+
+# docs/index.md: the example sentence and the intent names
+index = read("docs/index.md")
+examples = quoted(index)
+check(examples, "docs/index.md: no example sentence")
+for utterance in examples:
+    check(matches(utterance, "en-US", INTENTS[0]), f"docs/index.md: {utterance!r} is not in {INTENTS[0]}")
+check(set(re.findall(r"`(\w+\.intent)`", index)) == set(INTENTS), "docs/index.md: intent names differ")
+print("compared the example and the intent names of docs/index.md")
 
 # language table
 table = rows("docs/voice-commands.md", "Language")

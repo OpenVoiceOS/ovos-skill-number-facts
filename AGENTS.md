@@ -52,4 +52,4 @@ No workflow runs `docs/check_examples.py`. Run it after a change to the code, a 
 
 - `skill-check.yml` fails when `en-US` is missing.
 - Do not edit `version.py`. The release workflow writes it.
-- The end-to-end tests replace the four fetch functions with stubs, so they make no request to the service.
+- An end-to-end test that runs a handler replaces the four fetch functions with stubs. Thus the tests send no request to the service.
