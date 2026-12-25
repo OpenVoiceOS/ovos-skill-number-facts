@@ -1,7 +1,7 @@
 from fractions import Fraction
 from urllib.request import urlopen
 
-from numtag import Reason, tag_numbers
+from numtag import Reason, UnsupportedLanguageError, tag_numbers
 from ovos_workshop.decorators import intent_handler
 from ovos_workshop.skills import OVOSSkill
 
@@ -11,9 +11,14 @@ def extract_number(utterance: str, lang: str) -> int | None:
 
     The article in "uma curiosidade" reads as 1 with the article reason
     and is no number. Of the other mentions, the highest confidence wins.
+    A Luxembourgish utterance matches the German intents, and numtag reads no
+    Luxembourgish: it has no number.
     """
-    mentions = [m for m in tag_numbers(utterance, lang)
-                if Reason.ARTICLE not in m.reasons]
+    try:
+        mentions = [m for m in tag_numbers(utterance, lang)
+                    if Reason.ARTICLE not in m.reasons]
+    except UnsupportedLanguageError:
+        return None
     if not mentions:
         return None
     return int(Fraction(max(mentions, key=lambda m: m.confidence).value))
