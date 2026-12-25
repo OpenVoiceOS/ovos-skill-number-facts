@@ -72,3 +72,13 @@ def test_math_fact_is_about_the_spoken_number(utterance):
 def test_an_article_alone_is_no_number(utterance):
     numbers, spoken = ask("handle_numbers", "pt-PT", utterance)
     assert (numbers, spoken) == ([], ["no_number_found", "RANDOM_FACT"])
+
+
+@pytest.mark.parametrize("handler, expected", [
+    ("handle_numbers", ["no_number_found", "RANDOM_FACT"]),
+    ("handle_math", ["RANDOM_FACT"]),
+])
+def test_a_language_that_numtag_does_not_read_gives_a_random_fact(handler, expected):
+    # numtag has no lexicon for Klingon in any release
+    numbers, spoken = ask(handler, "tlh", "number 7")
+    assert (numbers, spoken) == ([], expected)
